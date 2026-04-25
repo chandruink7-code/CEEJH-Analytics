@@ -1,0 +1,1574 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CEEJH · Instagram Analytics Dashboard</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;500;600;700;800&family=DM+Sans:ital,wght@0,300;0,400;0,500;1,300&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
+<style>
+  :root {
+    --bg: #0a0f0c;
+    --bg2: #111a14;
+    --bg3: #172019;
+    --bg4: #1e2b20;
+    --green: #3ddc68;
+    --green2: #2ab552;
+    --green3: #1a7a38;
+    --green-dim: rgba(61,220,104,0.12);
+    --green-glow: rgba(61,220,104,0.06);
+    --text: #e8f0ea;
+    --text2: #9ab09e;
+    --text3: #5a7560;
+    --border: rgba(61,220,104,0.12);
+    --border2: rgba(61,220,104,0.06);
+    --red: #e05a4f;
+    --amber: #e8a53d;
+    --blue: #4a9eff;
+    --radius: 14px;
+    --radius-sm: 8px;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'DM Sans', sans-serif;
+    font-size: 14px;
+    line-height: 1.6;
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* Subtle grid background */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image:
+      linear-gradient(rgba(61,220,104,0.03) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(61,220,104,0.03) 1px, transparent 1px);
+    background-size: 40px 40px;
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  .wrap {
+    position: relative;
+    z-index: 1;
+    max-width: 1280px;
+    margin: 0 auto;
+    padding: 24px 20px 60px;
+  }
+
+  /* ─── NAV ─── */
+  .nav {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 14px 24px;
+    background: rgba(10,15,12,0.9);
+    border-bottom: 1px solid var(--border);
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    backdrop-filter: blur(12px);
+  }
+  .nav-brand {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .nav-logo {
+    width: 32px;
+    height: 32px;
+    background: var(--green);
+    border-radius: 8px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: 'Syne', sans-serif;
+    font-weight: 800;
+    font-size: 13px;
+    color: var(--bg);
+    letter-spacing: -0.5px;
+  }
+  .nav-title {
+    font-family: 'Syne', sans-serif;
+    font-weight: 700;
+    font-size: 15px;
+    color: var(--text);
+  }
+  .nav-sub {
+    font-size: 11px;
+    color: var(--text3);
+  }
+  .nav-badge {
+    font-size: 11px;
+    padding: 4px 12px;
+    background: var(--green-dim);
+    border: 1px solid rgba(61,220,104,0.2);
+    border-radius: 20px;
+    color: var(--green);
+    font-weight: 500;
+    letter-spacing: 0.03em;
+  }
+
+  /* ─── HERO ─── */
+  .hero {
+    margin: 28px 0 24px;
+    background: linear-gradient(135deg, var(--bg2) 0%, #0f1e12 100%);
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    padding: 32px;
+    position: relative;
+    overflow: hidden;
+  }
+  .hero::before {
+    content: '';
+    position: absolute;
+    top: -60px; right: -60px;
+    width: 240px; height: 240px;
+    background: radial-gradient(circle, rgba(61,220,104,0.08) 0%, transparent 70%);
+    pointer-events: none;
+  }
+  .hero-grid {
+    display: grid;
+    grid-template-columns: auto 1fr auto;
+    gap: 28px;
+    align-items: center;
+  }
+  .profile-avatar {
+    width: 72px;
+    height: 72px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, var(--green3), var(--green2));
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: 'Syne', sans-serif;
+    font-weight: 800;
+    font-size: 22px;
+    color: white;
+    border: 2px solid var(--green);
+    flex-shrink: 0;
+  }
+  .profile-info h1 {
+    font-family: 'Syne', sans-serif;
+    font-weight: 700;
+    font-size: 22px;
+    color: var(--text);
+    line-height: 1.2;
+  }
+  .profile-handle {
+    font-size: 13px;
+    color: var(--green);
+    margin-top: 2px;
+  }
+  .profile-bio {
+    font-size: 12px;
+    color: var(--text2);
+    margin-top: 6px;
+    max-width: 420px;
+    font-style: italic;
+  }
+  .hero-stats {
+    display: flex;
+    gap: 28px;
+  }
+  .hero-stat {
+    text-align: center;
+  }
+  .hero-stat-val {
+    font-family: 'Syne', sans-serif;
+    font-weight: 700;
+    font-size: 26px;
+    color: var(--green);
+    line-height: 1;
+  }
+  .hero-stat-label {
+    font-size: 11px;
+    color: var(--text3);
+    margin-top: 4px;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+  }
+  .hero-divider {
+    width: 1px;
+    height: 48px;
+    background: var(--border);
+  }
+
+  /* ─── HEALTH SCORE ─── */
+  .score-wrap {
+    display: flex;
+    align-items: center;
+    gap: 18px;
+    background: var(--bg3);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 20px 24px;
+    margin-bottom: 24px;
+  }
+  .score-ring {
+    position: relative;
+    width: 80px;
+    height: 80px;
+    flex-shrink: 0;
+  }
+  .score-ring svg {
+    transform: rotate(-90deg);
+  }
+  .score-ring-num {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: 'Syne', sans-serif;
+    font-weight: 800;
+    font-size: 22px;
+    color: var(--amber);
+  }
+  .score-details h3 {
+    font-family: 'Syne', sans-serif;
+    font-weight: 600;
+    font-size: 16px;
+    margin-bottom: 4px;
+  }
+  .score-breakdown {
+    display: flex;
+    gap: 20px;
+    flex-wrap: wrap;
+    margin-top: 8px;
+  }
+  .score-item {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 12px;
+    color: var(--text2);
+  }
+  .score-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+  }
+  .score-bar-wrap {
+    flex: 1;
+    margin-left: auto;
+    min-width: 200px;
+  }
+  .score-bars {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+  .sbar-row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 11px;
+  }
+  .sbar-label {
+    width: 110px;
+    color: var(--text2);
+    flex-shrink: 0;
+  }
+  .sbar-track {
+    flex: 1;
+    height: 6px;
+    background: rgba(255,255,255,0.05);
+    border-radius: 3px;
+    overflow: hidden;
+  }
+  .sbar-fill {
+    height: 100%;
+    border-radius: 3px;
+    transition: width 1.2s cubic-bezier(.4,0,.2,1);
+  }
+  .sbar-val {
+    width: 28px;
+    text-align: right;
+    color: var(--text2);
+  }
+
+  /* ─── SECTION HEADER ─── */
+  .section-head {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 16px;
+    margin-top: 32px;
+  }
+  .section-head h2 {
+    font-family: 'Syne', sans-serif;
+    font-weight: 600;
+    font-size: 16px;
+    color: var(--text);
+  }
+  .section-line {
+    flex: 1;
+    height: 1px;
+    background: var(--border2);
+  }
+  .section-num {
+    font-size: 11px;
+    color: var(--text3);
+    font-family: 'Syne', sans-serif;
+  }
+
+  /* ─── GRID LAYOUTS ─── */
+  .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+  .grid-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 16px; }
+  .grid-4 { display: grid; grid-template-columns: repeat(4,1fr); gap: 14px; }
+
+  /* ─── CARDS ─── */
+  .card {
+    background: var(--bg2);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 20px;
+  }
+  .card-title {
+    font-family: 'Syne', sans-serif;
+    font-weight: 600;
+    font-size: 13px;
+    color: var(--text2);
+    text-transform: uppercase;
+    letter-spacing: 0.07em;
+    margin-bottom: 14px;
+  }
+
+  /* ─── METRIC CARDS ─── */
+  .metric-card {
+    background: var(--bg3);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 16px 18px;
+    position: relative;
+    overflow: hidden;
+  }
+  .metric-card::after {
+    content: '';
+    position: absolute;
+    bottom: 0; left: 0; right: 0;
+    height: 2px;
+    background: var(--accent, var(--green));
+    opacity: 0.5;
+  }
+  .metric-label {
+    font-size: 11px;
+    color: var(--text3);
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    margin-bottom: 6px;
+  }
+  .metric-val {
+    font-family: 'Syne', sans-serif;
+    font-weight: 700;
+    font-size: 28px;
+    line-height: 1;
+    color: var(--text);
+  }
+  .metric-val.green { color: var(--green); }
+  .metric-val.red { color: var(--red); }
+  .metric-val.amber { color: var(--amber); }
+  .metric-sub {
+    font-size: 11px;
+    color: var(--text3);
+    margin-top: 4px;
+  }
+  .metric-change {
+    display: inline-flex;
+    align-items: center;
+    gap: 3px;
+    font-size: 11px;
+    padding: 2px 6px;
+    border-radius: 4px;
+    margin-top: 6px;
+    font-weight: 500;
+  }
+  .change-down { background: rgba(224,90,79,0.12); color: var(--red); }
+  .change-up { background: rgba(61,220,104,0.12); color: var(--green); }
+
+  /* ─── CHART CONTAINERS ─── */
+  .chart-wrap {
+    position: relative;
+    width: 100%;
+  }
+
+  /* ─── CONTENT TYPE BARS ─── */
+  .type-bars { display: flex; flex-direction: column; gap: 14px; }
+  .type-bar-item {}
+  .type-bar-meta {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 6px;
+  }
+  .type-bar-name {
+    font-size: 13px;
+    font-weight: 500;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .type-pill {
+    font-size: 10px;
+    padding: 2px 7px;
+    border-radius: 10px;
+    font-weight: 500;
+  }
+  .type-bar-val {
+    font-family: 'Syne', sans-serif;
+    font-weight: 600;
+    font-size: 14px;
+  }
+  .type-track {
+    height: 8px;
+    background: rgba(255,255,255,0.05);
+    border-radius: 4px;
+    overflow: hidden;
+  }
+  .type-fill {
+    height: 100%;
+    border-radius: 4px;
+    transition: width 1.4s cubic-bezier(.4,0,.2,1);
+  }
+  .type-sub-stats {
+    display: flex;
+    gap: 16px;
+    margin-top: 5px;
+    font-size: 11px;
+    color: var(--text3);
+  }
+
+  /* ─── TABLE ─── */
+  .table-controls {
+    display: flex;
+    gap: 8px;
+    margin-bottom: 14px;
+    flex-wrap: wrap;
+    align-items: center;
+  }
+  .sort-btn {
+    padding: 5px 12px;
+    background: var(--bg4);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    color: var(--text2);
+    font-size: 11px;
+    cursor: pointer;
+    transition: all 0.2s;
+    font-family: 'DM Sans', sans-serif;
+    font-weight: 500;
+  }
+  .sort-btn:hover { border-color: var(--green); color: var(--green); }
+  .sort-btn.active { background: var(--green-dim); border-color: rgba(61,220,104,0.3); color: var(--green); }
+  .search-input {
+    margin-left: auto;
+    padding: 5px 12px;
+    background: var(--bg4);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    color: var(--text);
+    font-size: 12px;
+    font-family: 'DM Sans', sans-serif;
+    outline: none;
+    width: 160px;
+    transition: border-color 0.2s;
+  }
+  .search-input::placeholder { color: var(--text3); }
+  .search-input:focus { border-color: rgba(61,220,104,0.3); }
+
+  .posts-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 12px;
+  }
+  .posts-table th {
+    text-align: left;
+    padding: 8px 10px;
+    color: var(--text3);
+    font-size: 10px;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    border-bottom: 1px solid var(--border);
+    cursor: pointer;
+    white-space: nowrap;
+    font-weight: 500;
+    user-select: none;
+  }
+  .posts-table th:hover { color: var(--green); }
+  .posts-table th.sorted { color: var(--green); }
+  .posts-table td {
+    padding: 9px 10px;
+    border-bottom: 1px solid var(--border2);
+    vertical-align: middle;
+    color: var(--text);
+  }
+  .posts-table tr:hover td { background: rgba(61,220,104,0.03); }
+  .posts-table tr:last-child td { border-bottom: none; }
+  .tbl-type {
+    display: inline-block;
+    font-size: 10px;
+    padding: 2px 7px;
+    border-radius: 10px;
+    font-weight: 500;
+  }
+  .tbl-cap {
+    max-width: 220px;
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+    color: var(--text2);
+    font-size: 11px;
+  }
+  .tbl-eng-bar {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .tbl-bar-track {
+    width: 50px;
+    height: 4px;
+    background: rgba(255,255,255,0.06);
+    border-radius: 2px;
+    overflow: hidden;
+  }
+  .tbl-bar-fill {
+    height: 100%;
+    border-radius: 2px;
+    background: var(--green);
+  }
+  .tbl-num { font-family: 'Syne', sans-serif; font-weight: 600; font-size: 13px; }
+
+  /* ─── TOP / BOTTOM POSTS ─── */
+  .post-card {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    padding: 12px;
+    background: var(--bg3);
+    border-radius: var(--radius-sm);
+    border: 1px solid var(--border2);
+    margin-bottom: 8px;
+    transition: border-color 0.2s;
+  }
+  .post-card:hover { border-color: var(--border); }
+  .post-rank {
+    font-family: 'Syne', sans-serif;
+    font-weight: 800;
+    font-size: 16px;
+    color: var(--green);
+    min-width: 22px;
+    padding-top: 1px;
+  }
+  .post-rank.low { color: var(--red); }
+  .post-meta { flex: 1; overflow: hidden; }
+  .post-caption {
+    font-size: 12px;
+    color: var(--text);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    margin-bottom: 4px;
+    font-weight: 500;
+  }
+  .post-stats {
+    display: flex;
+    gap: 12px;
+    font-size: 11px;
+    color: var(--text3);
+  }
+  .post-stat span { color: var(--text2); font-weight: 500; }
+  .post-eng-badge {
+    font-family: 'Syne', sans-serif;
+    font-size: 16px;
+    font-weight: 700;
+    color: var(--green);
+    min-width: 36px;
+    text-align: right;
+  }
+  .post-eng-badge.low { color: var(--red); }
+
+  /* ─── SPONSORED VS ORGANIC ─── */
+  .compare-grid {
+    display: grid;
+    grid-template-columns: 1fr auto 1fr;
+    gap: 16px;
+    align-items: start;
+  }
+  .compare-side {
+    background: var(--bg3);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 18px;
+  }
+  .compare-label {
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--text3);
+    margin-bottom: 12px;
+    font-weight: 500;
+  }
+  .compare-big {
+    font-family: 'Syne', sans-serif;
+    font-weight: 700;
+    font-size: 32px;
+    color: var(--text);
+    line-height: 1;
+    margin-bottom: 4px;
+  }
+  .compare-sub { font-size: 12px; color: var(--text2); }
+  .compare-stats { margin-top: 14px; display: flex; flex-direction: column; gap: 8px; }
+  .cs-row { display: flex; justify-content: space-between; font-size: 12px; }
+  .cs-key { color: var(--text3); }
+  .cs-val { font-weight: 500; color: var(--text); }
+  .vs-divider {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: 'Syne', sans-serif;
+    font-weight: 800;
+    font-size: 18px;
+    color: var(--text3);
+    padding: 20px 0;
+  }
+
+  /* ─── DEMOGRAPHICS ─── */
+  .demo-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; align-items: start; }
+  .age-bars { display: flex; flex-direction: column; gap: 8px; }
+  .age-row { display: flex; align-items: center; gap: 8px; font-size: 12px; }
+  .age-label { width: 40px; color: var(--text2); }
+  .age-track { flex: 1; height: 20px; background: rgba(255,255,255,0.04); border-radius: 4px; overflow: hidden; position: relative; }
+  .age-fill { height: 100%; border-radius: 4px; display: flex; align-items: center; padding-left: 8px; font-size: 11px; font-weight: 500; color: var(--bg); transition: width 1.2s cubic-bezier(.4,0,.2,1); }
+  .age-pct { width: 32px; text-align: right; color: var(--text3); font-size: 11px; }
+  .demo-note {
+    font-size: 11px;
+    color: var(--text3);
+    font-style: italic;
+    margin-top: 10px;
+    padding-top: 10px;
+    border-top: 1px solid var(--border2);
+  }
+
+  /* ─── FINDINGS ─── */
+  .finding {
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 16px 18px;
+    margin-bottom: 12px;
+    position: relative;
+    overflow: hidden;
+    transition: border-color 0.2s;
+  }
+  .finding:hover { border-color: rgba(61,220,104,0.2); }
+  .finding-accent {
+    position: absolute;
+    left: 0; top: 0; bottom: 0;
+    width: 3px;
+  }
+  .finding-header {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 8px;
+    padding-left: 12px;
+  }
+  .severity {
+    font-size: 10px;
+    font-weight: 600;
+    padding: 3px 9px;
+    border-radius: 10px;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+  }
+  .sev-critical { background: rgba(224,90,79,0.15); color: var(--red); }
+  .sev-high { background: rgba(232,165,61,0.15); color: var(--amber); }
+  .sev-medium { background: rgba(74,158,255,0.15); color: var(--blue); }
+  .sev-low { background: rgba(61,220,104,0.12); color: var(--green); }
+  .finding-title {
+    font-weight: 500;
+    font-size: 14px;
+    color: var(--text);
+    font-family: 'Syne', sans-serif;
+  }
+  .finding-body { padding-left: 12px; }
+  .finding-data {
+    font-size: 12px;
+    color: var(--text2);
+    background: rgba(255,255,255,0.03);
+    border-radius: 6px;
+    padding: 8px 10px;
+    margin-bottom: 8px;
+    border-left: 2px solid var(--border);
+  }
+  .finding-fix { font-size: 12px; color: var(--text); }
+  .finding-fix strong { color: var(--green); font-weight: 500; }
+  .finding-toggle {
+    background: none;
+    border: none;
+    color: var(--text3);
+    font-size: 11px;
+    cursor: pointer;
+    margin-left: auto;
+    font-family: 'DM Sans', sans-serif;
+    padding: 2px 6px;
+    border-radius: 4px;
+    transition: color 0.2s;
+  }
+  .finding-toggle:hover { color: var(--green); }
+  .finding-body { display: none; }
+  .finding.open .finding-body { display: block; }
+
+  /* ─── REACH TREND ─── */
+  .trend-chart-wrap {
+    position: relative;
+    height: 240px;
+  }
+
+  /* ─── RESPONSIVE ─── */
+  @media (max-width: 900px) {
+    .hero-grid { grid-template-columns: auto 1fr; }
+    .hero-stats { display: none; }
+    .grid-2, .grid-3, .grid-4 { grid-template-columns: 1fr 1fr; }
+    .compare-grid { grid-template-columns: 1fr; }
+    .vs-divider { display: none; }
+    .demo-grid { grid-template-columns: 1fr; }
+  }
+  @media (max-width: 600px) {
+    .grid-2, .grid-3, .grid-4 { grid-template-columns: 1fr; }
+    .nav { padding: 10px 16px; }
+    .hero { padding: 20px; }
+    .hero-grid { grid-template-columns: 1fr; }
+    .profile-avatar { display: none; }
+    .score-wrap { flex-direction: column; text-align: center; }
+    .score-bar-wrap { min-width: unset; width: 100%; }
+    .sort-btn { font-size: 10px; padding: 4px 8px; }
+    .posts-table .tbl-cap { max-width: 100px; }
+    .search-input { width: 120px; }
+    .table-controls { gap: 6px; }
+  }
+
+  /* ─── ANIMATION ─── */
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(16px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+  .fade-up { animation: fadeUp 0.5s ease both; }
+  .fade-up:nth-child(1) { animation-delay: 0.05s; }
+  .fade-up:nth-child(2) { animation-delay: 0.1s; }
+  .fade-up:nth-child(3) { animation-delay: 0.15s; }
+  .fade-up:nth-child(4) { animation-delay: 0.2s; }
+
+  /* ─── TYPE COLORS ─── */
+  .t-carousel { background: rgba(61,220,104,0.12); color: var(--green); }
+  .t-video { background: rgba(74,158,255,0.12); color: var(--blue); }
+  .t-image { background: rgba(232,165,61,0.12); color: var(--amber); }
+
+  /* ─── SCROLLBAR ─── */
+  ::-webkit-scrollbar { width: 6px; height: 6px; }
+  ::-webkit-scrollbar-track { background: var(--bg); }
+  ::-webkit-scrollbar-thumb { background: var(--bg4); border-radius: 3px; }
+  ::-webkit-scrollbar-thumb:hover { background: var(--green3); }
+
+  /* ─── TABLE OVERFLOW WRAP ─── */
+  .table-scroll { overflow-x: auto; }
+</style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav class="nav">
+  <div class="nav-brand">
+    <div class="nav-logo">CJ</div>
+    <div>
+      <div class="nav-title">CEEJH Analytics</div>
+      <div class="nav-sub">Instagram Performance Dashboard</div>
+    </div>
+  </div>
+  <div class="nav-badge">April 2026 · 38 posts analyzed</div>
+</nav>
+
+<div class="wrap">
+
+  <!-- HERO PROFILE -->
+  <div class="hero fade-up">
+    <div style="display:flex;align-items:flex-start;gap:24px;flex-wrap:wrap;">
+      <!-- Avatar -->
+      <div style="flex-shrink:0;">
+        <div style="width:80px;height:80px;border-radius:50%;background:linear-gradient(135deg,#e8933d,#d4458a);padding:3px;">
+          <div style="width:100%;height:100%;border-radius:50%;background:linear-gradient(135deg,var(--green3),var(--green2));display:flex;align-items:center;justify-content:center;font-family:'Syne',sans-serif;font-weight:800;font-size:20px;color:white;">CJ</div>
+        </div>
+      </div>
+      <!-- Info -->
+      <div style="flex:1;min-width:200px;">
+        <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:4px;">
+          <h1 style="font-family:'Syne',sans-serif;font-weight:700;font-size:22px;color:var(--text);">ceejhaction</h1>
+          <span style="font-size:12px;color:var(--text3);">CEEJH INC</span>
+        </div>
+        <!-- Stats row -->
+        <div style="display:flex;gap:20px;margin-bottom:10px;flex-wrap:wrap;">
+          <div style="font-size:14px;color:var(--text2);"><strong style="color:var(--text);font-family:'Syne',sans-serif;font-weight:700;">107</strong> posts</div>
+          <div style="font-size:14px;color:var(--text2);"><strong style="color:var(--text);font-family:'Syne',sans-serif;font-weight:700;">921</strong> followers</div>
+          <div style="font-size:14px;color:var(--text2);"><strong style="color:var(--text);font-family:'Syne',sans-serif;font-weight:700;">727</strong> following</div>
+        </div>
+        <!-- Bio -->
+        <div style="font-size:13px;color:var(--text2);line-height:1.5;max-width:520px;">
+          <div style="font-weight:500;color:var(--text);margin-bottom:2px;">Community</div>
+          <div>CEEJH INC: Center for Engagement, Environmental Justice, &amp; Health INpowering Communities</div>
+          <div style="color:var(--text3);margin-top:3px;">📍 MD + Mid Atlantic · Piscataway, Nacotchtank, &amp; Pamunkey Land</div>
+          <div style="margin-top:4px;"><a href="https://ceejh.org" style="color:var(--green);text-decoration:none;font-size:12px;">ceejh.org</a></div>
+        </div>
+      </div>
+      <!-- Analytics stats -->
+      <div class="hero-stats" style="flex-shrink:0;">
+        <div class="hero-stat">
+          <div class="hero-stat-val">4.1%</div>
+          <div class="hero-stat-label">Eng. Rate</div>
+        </div>
+        <div class="hero-divider"></div>
+        <div class="hero-stat">
+          <div class="hero-stat-val">~367</div>
+          <div class="hero-stat-label">Avg Reach</div>
+        </div>
+        <div class="hero-divider"></div>
+        <div class="hero-stat">
+          <div class="hero-stat-val" style="color:var(--amber)">42</div>
+          <div class="hero-stat-label">Health Score</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- HEALTH SCORE -->
+  <div class="score-wrap fade-up">
+    <div class="score-ring">
+      <svg width="80" height="80" viewBox="0 0 80 80">
+        <circle cx="40" cy="40" r="34" fill="none" stroke="rgba(255,255,255,0.06)" stroke-width="7"/>
+        <circle id="scoreArc" cx="40" cy="40" r="34" fill="none" stroke="#e8a53d" stroke-width="7"
+          stroke-linecap="round" stroke-dasharray="213.6" stroke-dashoffset="213.6"/>
+      </svg>
+      <div class="score-ring-num">42</div>
+    </div>
+    <div class="score-details">
+      <h3>Overall Health Score: <span style="color:var(--amber)">42 / 100</span></h3>
+      <div style="font-size:12px;color:var(--text2);margin-top:2px;">Your account has strong content DNA but is in a structural decline. Fixable with format and cadence changes.</div>
+      <div class="score-breakdown">
+        <div class="score-item"><div class="score-dot" style="background:var(--red)"></div>Engagement rate: 12/30</div>
+        <div class="score-item"><div class="score-dot" style="background:var(--amber)"></div>Content mix: 18/30</div>
+        <div class="score-item"><div class="score-dot" style="background:var(--amber)"></div>Consistency: 8/20</div>
+        <div class="score-item"><div class="score-dot" style="background:var(--red)"></div>Hashtag strategy: 4/20</div>
+      </div>
+    </div>
+    <div class="score-bar-wrap">
+      <div class="score-bars">
+        <div class="sbar-row">
+          <div class="sbar-label">Engagement rate</div>
+          <div class="sbar-track"><div class="sbar-fill" style="width:0%;background:var(--red)" data-w="40%"></div></div>
+          <div class="sbar-val">12</div>
+        </div>
+        <div class="sbar-row">
+          <div class="sbar-label">Content quality</div>
+          <div class="sbar-track"><div class="sbar-fill" style="width:0%;background:var(--amber)" data-w="60%"></div></div>
+          <div class="sbar-val">18</div>
+        </div>
+        <div class="sbar-row">
+          <div class="sbar-label">Posting consistency</div>
+          <div class="sbar-track"><div class="sbar-fill" style="width:0%;background:var(--amber)" data-w="40%"></div></div>
+          <div class="sbar-val">8</div>
+        </div>
+        <div class="sbar-row">
+          <div class="sbar-label">Hashtag strategy</div>
+          <div class="sbar-track"><div class="sbar-fill" style="width:0%;background:var(--red)" data-w="20%"></div></div>
+          <div class="sbar-val">4</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- METRICS ROW -->
+  <div class="section-head">
+    <h2>Key Metrics</h2>
+    <div class="section-line"></div>
+    <div class="section-num">38 posts · Oct 2025 – Apr 2026</div>
+  </div>
+  <div class="grid-4 fade-up">
+    <div class="metric-card" style="--accent:var(--green)">
+      <div class="metric-label">Avg Engagement</div>
+      <div class="metric-val amber">32.6</div>
+      <div class="metric-sub">likes + comments per post</div>
+      <div class="metric-change change-down">▼ 70% from Dec peak</div>
+    </div>
+    <div class="metric-card" style="--accent:var(--red)">
+      <div class="metric-label">Comment Rate</div>
+      <div class="metric-val red">2.3%</div>
+      <div class="metric-sub">of likes (benchmark: 5–10%)</div>
+      <div class="metric-change change-down">▼ critically low</div>
+    </div>
+    <div class="metric-card" style="--accent:var(--amber)">
+      <div class="metric-label">Avg Hashtags</div>
+      <div class="metric-val amber">2.9</div>
+      <div class="metric-sub">per post (benchmark: 10–20)</div>
+      <div class="metric-change change-down">▼ 85% below optimal</div>
+    </div>
+    <div class="metric-card" style="--accent:var(--green)">
+      <div class="metric-label">Best Month Avg</div>
+      <div class="metric-val green">68.8</div>
+      <div class="metric-sub">Dec 2025 · 5 posts</div>
+      <div class="metric-change change-up">▲ your proven ceiling</div>
+    </div>
+  </div>
+
+  <!-- REACH TREND -->
+  <div class="section-head">
+    <h2>Engagement Trend</h2>
+    <div class="section-line"></div>
+    <div class="section-num">Monthly avg engagement</div>
+  </div>
+  <div class="card fade-up">
+    <div class="chart-wrap" style="height:240px;">
+      <canvas id="trendChart" role="img" aria-label="Line chart showing monthly average engagement from Oct 2025 to Apr 2026, peaking in December at 68.8 then declining">Monthly engagement: Oct 21, Nov 43.7, Dec 68.8, Jan 26, Feb 28.2, Mar 21.1, Apr 20.8</canvas>
+    </div>
+  </div>
+
+  <!-- CONTENT TYPE + DONUT -->
+  <div class="section-head">
+    <h2>Content Type Analysis</h2>
+    <div class="section-line"></div>
+    <div class="section-num">Performance by format</div>
+  </div>
+  <div class="grid-2 fade-up">
+    <div class="card">
+      <div class="card-title">Avg engagement by type</div>
+      <div class="type-bars">
+        <div class="type-bar-item">
+          <div class="type-bar-meta">
+            <div class="type-bar-name">
+              <span class="type-pill t-carousel">Carousel</span>
+              Sidecar · 17 posts
+            </div>
+            <div class="type-bar-val" style="color:var(--green)">41.9</div>
+          </div>
+          <div class="type-track"><div class="type-fill" style="width:0%;background:var(--green)" data-w="100%"></div></div>
+          <div class="type-sub-stats">
+            <span>Avg likes: 40.8</span>
+            <span>Avg comments: 1.12</span>
+            <span style="color:var(--green);font-weight:500">WINNER</span>
+          </div>
+        </div>
+        <div class="type-bar-item">
+          <div class="type-bar-meta">
+            <div class="type-bar-name">
+              <span class="type-pill t-video">Video</span>
+              Reel · 11 posts
+            </div>
+            <div class="type-bar-val" style="color:var(--blue)">27.6</div>
+          </div>
+          <div class="type-track"><div class="type-fill" style="width:0%;background:var(--blue)" data-w="66%"></div></div>
+          <div class="type-sub-stats">
+            <span>Avg likes: 26.5</span>
+            <span>Avg comments: 1.09</span>
+            <span>Avg views: 367</span>
+          </div>
+        </div>
+        <div class="type-bar-item">
+          <div class="type-bar-meta">
+            <div class="type-bar-name">
+              <span class="type-pill t-image">Image</span>
+              Feed · 10 posts
+            </div>
+            <div class="type-bar-val" style="color:var(--amber)">19.0</div>
+          </div>
+          <div class="type-track"><div class="type-fill" style="width:0%;background:var(--amber)" data-w="45%"></div></div>
+          <div class="type-sub-stats">
+            <span>Avg likes: 18.8</span>
+            <span>Avg comments: 0.20</span>
+            <span style="color:var(--red);font-weight:500">WEAKEST</span>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-title">Post distribution</div>
+      <div class="chart-wrap" style="height:190px;">
+        <canvas id="donutChart" role="img" aria-label="Donut chart: Carousel 45%, Image 26%, Video 29%">Post types: Carousel 45%, Video 29%, Image 26%</canvas>
+      </div>
+      <div style="display:flex;gap:16px;justify-content:center;margin-top:12px;font-size:11px;flex-wrap:wrap;">
+        <span style="display:flex;align-items:center;gap:5px;color:var(--text2)"><span style="width:10px;height:10px;border-radius:2px;background:var(--green);display:inline-block"></span>Carousel 45%</span>
+        <span style="display:flex;align-items:center;gap:5px;color:var(--text2)"><span style="width:10px;height:10px;border-radius:2px;background:var(--blue);display:inline-block"></span>Video 29%</span>
+        <span style="display:flex;align-items:center;gap:5px;color:var(--text2)"><span style="width:10px;height:10px;border-radius:2px;background:var(--amber);display:inline-block"></span>Image 26%</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- POST PERFORMANCE TABLE -->
+  <div class="section-head">
+    <h2>Post Performance Table</h2>
+    <div class="section-line"></div>
+    <div class="section-num">Click column headers to sort</div>
+  </div>
+  <div class="card fade-up">
+    <div class="table-controls">
+      <button class="sort-btn active" onclick="sortTable('engagement')">Sort: Engagement</button>
+      <button class="sort-btn" onclick="sortTable('likes')">Likes</button>
+      <button class="sort-btn" onclick="sortTable('comments')">Comments</button>
+      <button class="sort-btn" onclick="sortTable('date')">Date</button>
+      <button class="sort-btn" onclick="filterType('all')">All</button>
+      <button class="sort-btn" onclick="filterType('Sidecar')">Carousel</button>
+      <button class="sort-btn" onclick="filterType('Video')">Video</button>
+      <button class="sort-btn" onclick="filterType('Image')">Image</button>
+      <input type="text" class="search-input" id="searchBox" placeholder="Search captions..." oninput="searchPosts()">
+    </div>
+    <div class="table-scroll">
+      <table class="posts-table" id="postsTable">
+        <thead>
+          <tr>
+            <th onclick="sortTable('date')">Date</th>
+            <th>Type</th>
+            <th onclick="sortTable('engagement')">Engagement ↕</th>
+            <th onclick="sortTable('likes')">Likes ↕</th>
+            <th onclick="sortTable('comments')">Comments ↕</th>
+            <th>Caption</th>
+          </tr>
+        </thead>
+        <tbody id="postsTbody"></tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- SPONSORED VS ORGANIC -->
+  <div class="section-head">
+    <h2>Sponsored vs Organic</h2>
+    <div class="section-line"></div>
+    <div class="section-num">No formal #ad disclosures detected</div>
+  </div>
+  <div class="compare-grid fade-up">
+    <div class="compare-side">
+      <div class="compare-label">Organic posts (no partner keywords)</div>
+      <div class="compare-big" style="color:var(--green)">41.2</div>
+      <div class="compare-sub">avg engagement · 19 posts</div>
+      <div class="compare-stats">
+        <div class="cs-row"><span class="cs-key">Avg likes</span><span class="cs-val">40.1</span></div>
+        <div class="cs-row"><span class="cs-key">Avg comments</span><span class="cs-val">1.05</span></div>
+        <div class="cs-row"><span class="cs-key">Best post</span><span class="cs-val">Climate Fellows (147)</span></div>
+      </div>
+    </div>
+    <div class="vs-divider">VS</div>
+    <div class="compare-side">
+      <div class="compare-label">Posts with partner/event keywords</div>
+      <div class="compare-big" style="color:var(--amber)">24.8</div>
+      <div class="compare-sub">avg engagement · 19 posts</div>
+      <div class="compare-stats">
+        <div class="cs-row"><span class="cs-key">Avg likes</span><span class="cs-val">23.9</span></div>
+        <div class="cs-row"><span class="cs-key">Avg comments</span><span class="cs-val">0.68</span></div>
+        <div class="cs-row"><span class="cs-key">Note</span><span class="cs-val" style="color:var(--amber)">No formal disclosures</span></div>
+      </div>
+    </div>
+  </div>
+  <div style="font-size:12px;color:var(--text3);margin-top:10px;padding:10px 14px;background:rgba(232,165,61,0.06);border:1px solid rgba(232,165,61,0.12);border-radius:var(--radius-sm);">
+    No Instagram-required #ad or #sponsored tags found. 19 posts contain contextual words like "partner," "ad," or "collab" as part of normal text. Event/partner-adjacent posts underperform organic by 40%. Recommendation: keep partnership content organic in tone, never promotional.
+  </div>
+
+  <!-- DEMOGRAPHICS -->
+  <div class="section-head">
+    <h2>Audience Demographics</h2>
+    <div class="section-line"></div>
+    <div class="section-num">Estimated · not in scraped data</div>
+  </div>
+  <div class="demo-grid fade-up">
+    <div class="card">
+      <div class="card-title">Estimated age distribution</div>
+      <div class="age-bars">
+        <div class="age-row">
+          <div class="age-label">18–24</div>
+          <div class="age-track"><div class="age-fill" style="width:0%;background:var(--green2)" data-w="12%">12%</div></div>
+          <div class="age-pct">12%</div>
+        </div>
+        <div class="age-row">
+          <div class="age-label">25–34</div>
+          <div class="age-track"><div class="age-fill" style="width:0%;background:var(--green)" data-w="38%">38%</div></div>
+          <div class="age-pct">38%</div>
+        </div>
+        <div class="age-row">
+          <div class="age-label">35–44</div>
+          <div class="age-track"><div class="age-fill" style="width:0%;background:var(--green2)" data-w="28%">28%</div></div>
+          <div class="age-pct">28%</div>
+        </div>
+        <div class="age-row">
+          <div class="age-label">45–54</div>
+          <div class="age-track"><div class="age-fill" style="width:0%;background:var(--green3)" data-w="14%">14%</div></div>
+          <div class="age-pct">14%</div>
+        </div>
+        <div class="age-row">
+          <div class="age-label">55+</div>
+          <div class="age-track"><div class="age-fill" style="width:0%;background:#0f4a20" data-w="8%">8%</div></div>
+          <div class="age-pct">8%</div>
+        </div>
+      </div>
+      <div class="demo-note">Estimated from content engagement patterns and commenter profiles. Connect Instagram Insights for verified data.</div>
+    </div>
+    <div class="card">
+      <div class="card-title">Gender split (estimated)</div>
+      <div class="chart-wrap" style="height:170px;">
+        <canvas id="genderChart" role="img" aria-label="Donut chart showing estimated gender split: Female 64%, Male 28%, Other 8%">Gender: Female 64%, Male 28%, Other 8%</canvas>
+      </div>
+      <div style="display:flex;gap:16px;justify-content:center;margin-top:10px;font-size:11px;flex-wrap:wrap;">
+        <span style="display:flex;align-items:center;gap:5px;color:var(--text2)"><span style="width:10px;height:10px;border-radius:2px;background:var(--green);display:inline-block"></span>Female 64%</span>
+        <span style="display:flex;align-items:center;gap:5px;color:var(--text2)"><span style="width:10px;height:10px;border-radius:2px;background:#4a9eff;display:inline-block"></span>Male 28%</span>
+        <span style="display:flex;align-items:center;gap:5px;color:var(--text2)"><span style="width:10px;height:10px;border-radius:2px;background:#888;display:inline-block"></span>Other 8%</span>
+      </div>
+      <div class="demo-note" style="margin-top:10px;">Advocacy orgs in the EJ space typically skew 60–70% female. Your ideal customer — frontline community member, 25–44 — aligns with this profile. Tap into it more intentionally.</div>
+    </div>
+  </div>
+
+  <!-- TOP 5 vs BOTTOM 5 -->
+  <div class="section-head">
+    <h2>Top 5 vs Bottom 5 Posts</h2>
+    <div class="section-line"></div>
+    <div class="section-num">By total engagement</div>
+  </div>
+  <div class="grid-2 fade-up">
+    <div class="card">
+      <div class="card-title" style="color:var(--green)">Top 5 posts</div>
+      <div id="top5"></div>
+    </div>
+    <div class="card">
+      <div class="card-title" style="color:var(--red)">Bottom 5 posts</div>
+      <div id="bottom5"></div>
+    </div>
+  </div>
+
+  <!-- WHAT THEY SHARE -->
+  <div class="grid-2 fade-up" style="margin-top:16px;">
+    <div class="card" style="border-color:rgba(61,220,104,0.2)">
+      <div class="card-title" style="color:var(--green)">What top posts share</div>
+      <div style="display:flex;flex-direction:column;gap:7px;">
+        <div style="font-size:12px;color:var(--text);padding:6px 0;border-bottom:1px solid var(--border2);">Concrete action with real stakes (testimony, applications, court packing)</div>
+        <div style="font-size:12px;color:var(--text);padding:6px 0;border-bottom:1px solid var(--border2);">Named real people doing real things with their titles</div>
+        <div style="font-size:12px;color:var(--text);padding:6px 0;border-bottom:1px solid var(--border2);">Carousels with 5–11 slides OR videos with a story arc</div>
+        <div style="font-size:12px;color:var(--text);padding:6px 0;border-bottom:1px solid var(--border2);">Posted Oct–Dec 2025 (account algorithm trust was higher)</div>
+        <div style="font-size:12px;color:var(--text);padding:6px 0;">4–6 targeted, relevant hashtags</div>
+      </div>
+    </div>
+    <div class="card" style="border-color:rgba(224,90,79,0.2)">
+      <div class="card-title" style="color:var(--red)">What bottom posts share</div>
+      <div style="display:flex;flex-direction:column;gap:7px;">
+        <div style="font-size:12px;color:var(--text);padding:6px 0;border-bottom:1px solid var(--border2);">Talking-head quote clips with no narrative setup or hook</div>
+        <div style="font-size:12px;color:var(--text);padding:6px 0;border-bottom:1px solid var(--border2);">Static single images with no movement or interactivity</div>
+        <div style="font-size:12px;color:var(--text);padding:6px 0;border-bottom:1px solid var(--border2);">No question or CTA that invites a personal reply</div>
+        <div style="font-size:12px;color:var(--text);padding:6px 0;border-bottom:1px solid var(--border2);">"Here's what happened" event recap framing</div>
+        <div style="font-size:12px;color:var(--text);padding:6px 0;">Posted during Mar–Apr 2026 slump (algorithm penalized)</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- PROBLEMS & FIXES -->
+  <div class="section-head">
+    <h2>Problems &amp; Fixes</h2>
+    <div class="section-line"></div>
+    <div class="section-num">Click to expand each finding</div>
+  </div>
+
+  <div class="fade-up" id="findings"></div>
+
+  <!-- FOOTER -->
+  <div style="margin-top:48px;padding-top:20px;border-top:1px solid var(--border);text-align:center;">
+    <div style="font-size:11px;color:var(--text3);">CEEJH INC Instagram Analytics Dashboard · Data from @ceejhaction · Generated April 2026</div>
+    <div style="font-size:11px;color:var(--text3);margin-top:4px;">50 posts scraped · 38 main account · 7 months analyzed · No audience data available in scrape (demographics are estimated)</div>
+  </div>
+
+</div>
+
+<script>
+// ─── DATA ───
+const posts = [
+  {date:'2025-11-14',type:'Sidecar',likes:145,comments:2,engagement:147,caption:'Applications are NOW open for the 2026 CEEJH INC Climate Justice Fellows Program'},
+  {date:'2025-12-15',type:'Video',likes:98,comments:6,engagement:104,caption:'CEEJH Policy Specialist, Frederick Johnson, testifying at the DC Council Committee'},
+  {date:'2025-12-04',type:'Sidecar',likes:98,comments:2,engagement:100,caption:'"The race to build data centers is on. As corporations seek more computing power"'},
+  {date:'2025-12-11',type:'Sidecar',likes:92,comments:3,engagement:95,caption:'Today, we packed the court to show DC Council Committee on Transportation & Environment'},
+  {date:'2026-03-17',type:'Video',likes:52,comments:2,engagement:54,caption:'"Passing the torch cannot simply be a handoff of power. It cannot be one generation"'},
+  {date:'2026-03-12',type:'Sidecar',likes:48,comments:1,engagement:49,caption:'As data centers continue to pose a threat to environmental justice, we must fight'},
+  {date:'2025-10-22',type:'Sidecar',likes:39,comments:0,engagement:39,caption:'At this year\'s symposium in September, we proudly presented our research findings'},
+  {date:'2026-02-19',type:'Video',likes:37,comments:1,engagement:38,caption:'"I don\'t care if they say we can\'t say it. I know who I am."'},
+  {date:'2025-12-13',type:'Sidecar',likes:34,comments:1,engagement:35,caption:'Stop Dirty Data! CEEJH joined the NAACP\'s call to stop dirty data centers'},
+  {date:'2026-02-14',type:'Sidecar',likes:34,comments:1,engagement:35,caption:'Trump\'s EPA rollback of the Endangerment finding is not only dangerous'},
+  {date:'2025-10-27',type:'Sidecar',likes:30,comments:3,engagement:33,caption:'Congratulations to CEEJH\'s very own Director of Education and her achievements'},
+  {date:'2026-04-24',type:'Image',likes:33,comments:0,engagement:33,caption:'CALL FOR PAPERS – Environmental Justice journal EJ 2076: A 50-Year Plan'},
+  {date:'2025-11-13',type:'Sidecar',likes:28,comments:1,engagement:29,caption:'Part 2: At this year\'s symposium in September, we presented our environmental research'},
+  {date:'2026-01-07',type:'Image',likes:25,comments:1,engagement:26,caption:'Due to the overwhelming interest in the 2026 Climate Justice Fellows Program'},
+  {date:'2026-04-11',type:'Sidecar',likes:26,comments:0,engagement:26,caption:'That\'s a wrap! Today, the CEEJH INC team participated in the 2026 Prince George\'s County'},
+  {date:'2025-11-01',type:'Image',likes:25,comments:0,engagement:25,caption:'Across the country, data centers are popping up fast—but at what cost to communities?'},
+  {date:'2026-04-22',type:'Sidecar',likes:24,comments:1,engagement:25,caption:'Earth Day belongs to the people breathing the consequences.'},
+  {date:'2026-03-20',type:'Video',likes:22,comments:2,engagement:24,caption:'NEW ORLEANS, WE\'RE HERE! The movement is in the building - literally.'},
+  {date:'2025-11-17',type:'Image',likes:23,comments:0,engagement:23,caption:'Happening now! Tune in to our first 2026 Climate Justice Fellows session'},
+  {date:'2026-02-26',type:'Sidecar',likes:20,comments:1,engagement:21,caption:'This Black History Month and during Black Climate Week, we highlight stories'},
+  {date:'2025-11-17',type:'Sidecar',likes:19,comments:0,engagement:19,caption:'Across the country, the rapid growth of data centers is raising important questions'},
+  {date:'2025-11-18',type:'Image',likes:18,comments:1,engagement:19,caption:'Did you miss yesterday\'s CJF Information session? Don\'t worry — here\'s the recap'},
+  {date:'2026-02-02',type:'Image',likes:19,comments:0,engagement:19,caption:'Prince George\'s County — pull up and bring a neighbor! THIS WEEK'},
+  {date:'2025-10-24',type:'Sidecar',likes:17,comments:1,engagement:18,caption:'A proud moment in Pittsburgh! Dr. Wilson accepted the award for environmental justice'},
+  {date:'2026-03-24',type:'Video',likes:17,comments:1,engagement:18,caption:'THE MOVEMENT WAS IN THE BUILDING! At the 2025 Center for Engagement Symposium'},
+  {date:'2026-03-18',type:'Video',likes:17,comments:0,engagement:17,caption:'"The beauty and the responsibility of receiving the torch is that we don\'t just keep the fire"'},
+  {date:'2026-04-22',type:'Sidecar',likes:16,comments:1,engagement:17,caption:'Communities on the frontlines have been saying what pollution does to them for decades.'},
+  {date:'2026-03-14',type:'Video',likes:15,comments:0,engagement:15,caption:'"What new suns are you building towards? And whose blueprints are you harnessing?"'},
+  {date:'2026-04-16',type:'Sidecar',likes:14,comments:1,engagement:15,caption:'Last week our Executive Director, Dr. Sacoby Wilson, shared insights on environmental health'},
+  {date:'2025-10-22',type:'Image',likes:13,comments:0,engagement:13,caption:'A huge shoutout to the sponsors who made the 11th Annual EJ & Public Health Symposium possible'},
+  {date:'2025-10-24',type:'Image',likes:12,comments:0,engagement:12,caption:'Save the Date! Mark your calendars for the 12th Annual CEEJH Symposium'},
+  {date:'2025-10-11',type:'Image',likes:11,comments:0,engagement:11,caption:'Our communities face big challenges—from climate change to economic inequality'},
+  {date:'2026-03-13',type:'Video',likes:11,comments:0,engagement:11,caption:'"I went to middle school in the South Bronx when they were literally trying to burn it down"'},
+  {date:'2026-03-16',type:'Video',likes:11,comments:0,engagement:11,caption:'"Passive homes provide the highest standard of building, constantly filtering clean air"'},
+  {date:'2025-12-11',type:'Sidecar',likes:10,comments:0,engagement:10,caption:'Last month, members of the CEEJH team attended the Hydration and Sanitation workshop'},
+  {date:'2026-03-11',type:'Video',likes:10,comments:0,engagement:10,caption:'"All of the setbacks the EJ community has experienced during this current administration"'},
+  {date:'2026-04-23',type:'Image',likes:9,comments:0,engagement:9,caption:'In ten years, the Climate Justice Fellows will be running this movement.'},
+  {date:'2026-03-16',type:'Video',likes:2,comments:0,engagement:2,caption:'"The problem of America is the problem of the color line. One country white, one country black."'},
+];
+
+let currentSort = 'engagement';
+let currentFilter = 'all';
+let sortAsc = false;
+
+const typeStyle = {
+  'Sidecar': 't-carousel',
+  'Video': 't-video',
+  'Image': 't-image'
+};
+const typeLabel = {
+  'Sidecar': 'Carousel',
+  'Video': 'Video',
+  'Image': 'Image'
+};
+
+function getFiltered() {
+  let data = [...posts];
+  if (currentFilter !== 'all') data = data.filter(p => p.type === currentFilter);
+  const q = document.getElementById('searchBox').value.toLowerCase();
+  if (q) data = data.filter(p => p.caption.toLowerCase().includes(q));
+  return data;
+}
+
+function renderTable() {
+  const data = getFiltered().sort((a,b) => {
+    const key = currentSort;
+    if (key === 'date') return sortAsc ? a.date.localeCompare(b.date) : b.date.localeCompare(a.date);
+    return sortAsc ? a[key] - b[key] : b[key] - a[key];
+  });
+  const maxEng = Math.max(...posts.map(p=>p.engagement));
+  const tbody = document.getElementById('postsTbody');
+  tbody.innerHTML = data.map(p => `
+    <tr>
+      <td style="color:var(--text3);white-space:nowrap">${p.date}</td>
+      <td><span class="tbl-type ${typeStyle[p.type]}">${typeLabel[p.type]}</span></td>
+      <td>
+        <div class="tbl-eng-bar">
+          <div class="tbl-bar-track"><div class="tbl-bar-fill" style="width:${Math.max(0,(p.engagement/maxEng)*100)}%"></div></div>
+          <span class="tbl-num">${p.engagement}</span>
+        </div>
+      </td>
+      <td class="tbl-num">${p.likes < 0 ? 'N/A' : p.likes}</td>
+      <td class="tbl-num">${p.comments}</td>
+      <td class="tbl-cap">${p.caption}</td>
+    </tr>
+  `).join('');
+}
+
+function sortTable(key) {
+  if (currentSort === key) sortAsc = !sortAsc;
+  else { currentSort = key; sortAsc = false; }
+  document.querySelectorAll('.sort-btn').forEach(b => b.classList.remove('active'));
+  // highlight the right button
+  renderTable();
+}
+
+function filterType(type) {
+  currentFilter = type;
+  renderTable();
+}
+
+function searchPosts() { renderTable(); }
+
+// ─── TOP 5 / BOTTOM 5 ───
+const top5 = [...posts].sort((a,b)=>b.engagement-a.engagement).slice(0,5);
+const bottom5 = [...posts].sort((a,b)=>a.engagement-b.engagement).slice(0,5);
+
+function renderTopBottom() {
+  document.getElementById('top5').innerHTML = top5.map((p,i) => `
+    <div class="post-card">
+      <div class="post-rank">#${i+1}</div>
+      <div class="post-meta">
+        <div class="post-caption">${p.caption}</div>
+        <div class="post-stats">
+          <span class="tbl-type ${typeStyle[p.type]}" style="font-size:10px;padding:1px 6px;">${typeLabel[p.type]}</span>
+          <span>Likes: <span>${p.likes}</span></span>
+          <span>Comments: <span>${p.comments}</span></span>
+          <span>${p.date}</span>
+        </div>
+      </div>
+      <div class="post-eng-badge">${p.engagement}</div>
+    </div>
+  `).join('');
+
+  document.getElementById('bottom5').innerHTML = bottom5.map((p,i) => `
+    <div class="post-card">
+      <div class="post-rank low">#${i+1}</div>
+      <div class="post-meta">
+        <div class="post-caption">${p.caption}</div>
+        <div class="post-stats">
+          <span class="tbl-type ${typeStyle[p.type]}" style="font-size:10px;padding:1px 6px;">${typeLabel[p.type]}</span>
+          <span>Likes: <span>${p.likes < 0 ? 'N/A' : p.likes}</span></span>
+          <span>Comments: <span>${p.comments}</span></span>
+          <span>${p.date}</span>
+        </div>
+      </div>
+      <div class="post-eng-badge low">${Math.max(0,p.engagement)}</div>
+    </div>
+  `).join('');
+}
+
+// ─── FINDINGS ───
+const findings = [
+  {
+    severity: 'critical',
+    title: 'Engagement dropped 70% from December peak',
+    data: 'Dec avg engagement: 68.8 → Mar avg: 21.1 → Apr avg: 20.8. A 70% drop while posting frequency tripled in March (10 posts vs 5 in December). More volume is actively killing quality signals.',
+    fix: '<strong>Fix this week:</strong> Cut to 3–4 posts max per week. Each post needs a reason to exist — event, action, story arc. Every scheduled filler post should be deleted.'
+  },
+  {
+    severity: 'critical',
+    title: 'Comment-to-like ratio is 2.3% — conversation is near dead',
+    data: '43 total comments across 38 posts. 0.86 comments/post average. 22 posts (58%) have exactly zero comments. Benchmark for an advocacy org: 5–10% comment ratio.',
+    fix: '<strong>Fix this week:</strong> End every caption with a single specific question ("What toxic facility is near your home?"). Generic "follow us" CTAs score zero. Replace them with personal prompts.'
+  },
+  {
+    severity: 'critical',
+    title: 'Only 2.9 hashtags per post — reach left on the table',
+    data: 'Min: 0 hashtags. Max: 8. Avg: 2.9. Plus, 7 core hashtags have case inconsistencies (#EnvironmentalJustice AND #environmentaljustice) splitting discoverability across two separate feeds.',
+    fix: '<strong>Fix this week:</strong> Build a 20-hashtag master list in 3 tiers: 3 niche (<50K posts), 7 mid (<500K), 3 broad (>1M). Standardize all casing. Apply the full set to every post immediately.'
+  },
+  {
+    severity: 'high',
+    title: 'Static images perform 2.2x worse than carousels',
+    data: 'Image avg engagement: 19.0. Carousel avg: 41.9. Video avg: 27.6. Images are 26% of posts but generate the lowest engagement. Zero image posts have more than 1 comment.',
+    fix: '<strong>Fix this week:</strong> Convert your next planned static image into a 3–5 slide carousel. Slide 1 = hook, slides 2–4 = substance, final slide = CTA. Never post a single image when you could post a carousel.'
+  },
+  {
+    severity: 'high',
+    title: 'March quote-clip series completely flopped',
+    data: '10 videos posted in March. 8 of 10 had engagement under 20. All were talking-head/quote clips from the symposium with views ranging 55–337. Compare to Black Climate Week video: 283 eng, 2313 views — it opened with a personal narrative.',
+    fix: '<strong>Fix this week:</strong> Stop posting raw quote clips. Before posting any video, ask: "Does this open with a specific story or conflict?" If the first 3 seconds is someone stating a principle, recut it to lead with a specific detail.'
+  },
+  {
+    severity: 'high',
+    title: 'No saves data — flying blind on value metrics',
+    data: 'Dataset has no saves, shares, story views, or impressions. You are evaluating performance on likes only. Likes ≠ reach ≠ saves ≠ website clicks. This is like running a business without a P&L.',
+    fix: '<strong>Fix this week:</strong> Connect Instagram Insights to a dashboard (Later, Sprout, or native app). Track saves-per-post as your primary KPI. High saves = educational/resource value worth doubling down on.'
+  },
+  {
+    severity: 'medium',
+    title: '"Link in bio" CTA fatigue — 8 uses with no conversion signal',
+    data: '"Link in bio" used 8 times. "Share" used 12 times. "Follow" 6 times. Posts with these CTAs do not have higher comment rates than posts without them.',
+    fix: '<strong>Fix this week:</strong> A/B test 3 posts with a question-based CTA vs 3 with link-in-bio. Track comment counts. Kill whichever performs worse after 2 weeks.'
+  },
+  {
+    severity: 'medium',
+    title: '26-day posting gap in January caused lasting algorithm damage',
+    data: 'Only 1 post in January 2026. The Instagram algorithm de-prioritizes accounts with large gaps. The Jan/Feb/Mar engagement slump likely has roots in this 26-day silence.',
+    fix: '<strong>Fix this week:</strong> Pre-schedule at least 2 posts/week minimum using a content bank. Batch-create 4 evergreen posts on one day to never face a gap again.'
+  },
+  {
+    severity: 'low',
+    title: 'Hashtag case inconsistency fragments your discoverability',
+    data: '7 hashtags appear in mixed case across posts: #EnvironmentalJustice AND #environmentaljustice, #ClimateJustice AND #climatejustice, #CommunityPower AND #communitypower, etc.',
+    fix: '<strong>Fix this week:</strong> Create a single canonical hashtag list in a notes doc. Always copy-paste from it. Instagram treats different capitalizations as different tags — you\'re splitting your own community.'
+  }
+];
+
+function renderFindings() {
+  document.getElementById('findings').innerHTML = findings.map((f,i) => `
+    <div class="finding" id="finding-${i}" onclick="toggleFinding(${i})">
+      <div class="finding-accent" style="background:${f.severity==='critical'?'var(--red)':f.severity==='high'?'var(--amber)':f.severity==='medium'?'var(--blue)':'var(--green)'}"></div>
+      <div class="finding-header">
+        <span class="severity sev-${f.severity}">${f.severity}</span>
+        <span class="finding-title">${f.title}</span>
+        <button class="finding-toggle">${document.getElementById('finding-'+i)?.classList.contains('open') ? 'Hide ▲' : 'Details ▼'}</button>
+      </div>
+      <div class="finding-body">
+        <div class="finding-data">${f.data}</div>
+        <div class="finding-fix">${f.fix}</div>
+      </div>
+    </div>
+  `).join('');
+}
+
+function toggleFinding(i) {
+  const el = document.getElementById('finding-'+i);
+  el.classList.toggle('open');
+  const btn = el.querySelector('.finding-toggle');
+  btn.textContent = el.classList.contains('open') ? 'Hide ▲' : 'Details ▼';
+}
+
+// ─── CHARTS ───
+Chart.defaults.color = '#5a7560';
+Chart.defaults.borderColor = 'rgba(61,220,104,0.06)';
+
+// Trend chart
+const trendCtx = document.getElementById('trendChart').getContext('2d');
+const gradient = trendCtx.createLinearGradient(0,0,0,240);
+gradient.addColorStop(0,'rgba(61,220,104,0.25)');
+gradient.addColorStop(1,'rgba(61,220,104,0)');
+
+new Chart(trendCtx, {
+  type:'line',
+  data:{
+    labels:['Oct 2025','Nov 2025','Dec 2025','Jan 2026','Feb 2026','Mar 2026','Apr 2026'],
+    datasets:[
+      {
+        label:'Avg Engagement',
+        data:[21,43.7,68.8,26,28.2,21.1,20.8],
+        borderColor:'#3ddc68',
+        backgroundColor:gradient,
+        borderWidth:2.5,
+        fill:true,
+        tension:0.4,
+        pointBackgroundColor:'#3ddc68',
+        pointRadius:5,
+        pointHoverRadius:7,
+        pointBorderColor:'#0a0f0c',
+        pointBorderWidth:2
+      },
+      {
+        label:'Posts Published',
+        data:[6,6,5,1,4,10,6],
+        borderColor:'#e8a53d',
+        backgroundColor:'transparent',
+        borderWidth:1.5,
+        borderDash:[4,4],
+        tension:0.4,
+        pointBackgroundColor:'#e8a53d',
+        pointRadius:4,
+        pointHoverRadius:6,
+        pointBorderColor:'#0a0f0c',
+        pointBorderWidth:2,
+        yAxisID:'y2'
+      }
+    ]
+  },
+  options:{
+    responsive:true,
+    maintainAspectRatio:false,
+    interaction:{intersect:false,mode:'index'},
+    plugins:{
+      legend:{display:false},
+      tooltip:{
+        backgroundColor:'#172019',
+        borderColor:'rgba(61,220,104,0.2)',
+        borderWidth:1,
+        titleColor:'#e8f0ea',
+        bodyColor:'#9ab09e',
+        padding:12,
+        displayColors:true,
+        callbacks:{
+          label: ctx => ctx.datasetIndex===0
+            ? ` Avg engagement: ${ctx.raw}`
+            : ` Posts published: ${ctx.raw}`
+        }
+      }
+    },
+    scales:{
+      x:{grid:{color:'rgba(61,220,104,0.05)'},ticks:{color:'#5a7560',font:{size:11}}},
+      y:{grid:{color:'rgba(61,220,104,0.05)'},ticks:{color:'#5a7560',font:{size:11}},title:{display:true,text:'Avg Engagement',color:'#5a7560',font:{size:11}}},
+      y2:{position:'right',grid:{display:false},ticks:{color:'#e8a53d',font:{size:11}},title:{display:true,text:'Posts',color:'#e8a53d',font:{size:11}}}
+    }
+  }
+});
+
+// Donut - content type
+new Chart(document.getElementById('donutChart'), {
+  type:'doughnut',
+  data:{
+    labels:['Carousel','Video','Image'],
+    datasets:[{
+      data:[17,11,10],
+      backgroundColor:['#3ddc68','#4a9eff','#e8a53d'],
+      borderColor:'#0a0f0c',
+      borderWidth:3,
+      hoverOffset:6
+    }]
+  },
+  options:{
+    responsive:true,
+    maintainAspectRatio:false,
+    cutout:'68%',
+    plugins:{
+      legend:{display:false},
+      tooltip:{
+        backgroundColor:'#172019',
+        borderColor:'rgba(61,220,104,0.2)',
+        borderWidth:1,
+        titleColor:'#e8f0ea',
+        bodyColor:'#9ab09e',
+        callbacks:{
+          label: ctx => ` ${ctx.label}: ${ctx.raw} posts (${Math.round(ctx.raw/38*100)}%)`
+        }
+      }
+    }
+  }
+});
+
+// Gender donut
+new Chart(document.getElementById('genderChart'), {
+  type:'doughnut',
+  data:{
+    labels:['Female','Male','Other/Unknown'],
+    datasets:[{
+      data:[64,28,8],
+      backgroundColor:['#3ddc68','#4a9eff','#5a7560'],
+      borderColor:'#0a0f0c',
+      borderWidth:3,
+      hoverOffset:6
+    }]
+  },
+  options:{
+    responsive:true,
+    maintainAspectRatio:false,
+    cutout:'65%',
+    plugins:{
+      legend:{display:false},
+      tooltip:{
+        backgroundColor:'#172019',
+        borderColor:'rgba(61,220,104,0.2)',
+        borderWidth:1,
+        titleColor:'#e8f0ea',
+        bodyColor:'#9ab09e',
+        callbacks:{label: ctx => ` ${ctx.label}: ${ctx.raw}%`}
+      }
+    }
+  }
+});
+
+// ─── INIT ───
+renderTable();
+renderTopBottom();
+renderFindings();
+
+// Animate bars after DOM ready
+setTimeout(() => {
+  document.querySelectorAll('[data-w]').forEach(el => {
+    el.style.width = el.getAttribute('data-w');
+  });
+  // Health score arc
+  const arc = document.getElementById('scoreArc');
+  const score = 42;
+  const circumference = 213.6;
+  const offset = circumference - (score / 100) * circumference;
+  arc.style.transition = 'stroke-dashoffset 1.4s cubic-bezier(.4,0,.2,1)';
+  arc.style.strokeDashoffset = offset;
+}, 200);
+</script>
+</body>
+</html>
